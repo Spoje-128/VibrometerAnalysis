@@ -1,0 +1,21 @@
+[project]
+name = "vibrometer-analysis"
+version = "0.1.0"
+description = "FFT and heatmap analysis for Vibrometer rotate tests"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=2.1",
+  "pandas>=2.2",
+  "matplotlib>=3.9",
+  "seaborn>=0.13",
+  "scipy>=1.14",
+  "pyserial>=3.5",
+  "PyQt6>=6.8",
+]
+
+[dependency-groups]
+dev = [
+  "ipykernel>=6.29",
+  "pyinstaller>=6.12",
+]

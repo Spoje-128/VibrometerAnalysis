@@ -1,0 +1,49 @@
+name: Build Windows EXE Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sync dependencies
+        run: uv sync --group dev
+
+      - name: Build EXE (onefile)
+        run: uv run pyinstaller --noconfirm --clean --onefile --windowed --name VibrometerSerialFFT scripts/serial_fft_gui.py
+
+      - name: Rename release asset
+        shell: pwsh
+        run: |
+          Copy-Item -Path dist/VibrometerSerialFFT.exe -Destination dist/VibrometerSerialFFT-${{ github.ref_name }}-windows.exe
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VibrometerSerialFFT-${{ github.ref_name }}-windows
+          path: dist/VibrometerSerialFFT-${{ github.ref_name }}-windows.exe
+
+      - name: Publish to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/VibrometerSerialFFT-${{ github.ref_name }}-windows.exe
+          generate_release_notes: true
